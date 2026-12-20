@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BriefForge: vague request in, clear brief out</title>
+<style>
+:root{
+  --bg:#f6f7fb; --card:#fff; --ink:#1b1f2a; --muted:#667085; --line:#e4e7ee;
+  --accent:#4f46e5; --accent-ink:#fff; --green:#0f9d58; --green-bg:#e7f6ee;
+  --amber:#b45309; --amber-bg:#fef3c7; --red:#c0362c; --red-bg:#fde8e6; --blue-bg:#eef2ff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header.top{background:#101426;color:#fff;padding:18px 24px}
+header.top .wrap{max-width:1280px;margin:0 auto;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+header.top h1{margin:0;font-size:22px;letter-spacing:.2px}
+header.top p{margin:0;color:#b9c0d8;font-size:14px}
+main{max-width:1280px;margin:0 auto;padding:20px 24px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h2{margin:0 0 4px;font-size:16px}
+.card h3{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.sub{color:var(--muted);font-size:13px;margin:0 0 10px}
+textarea,input[type=text],select{width:100%;font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff}
+textarea{resize:vertical;min-height:140px}
+textarea:focus,input:focus,select:focus,[contenteditable]:focus{outline:2px solid #c7d2fe;border-color:var(--accent)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.row>*{flex:0 0 auto} .row .grow{flex:1 1 200px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#fff;padding:8px 14px;color:var(--ink)}
+button:hover{background:#f2f4f9}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button.primary:hover{background:#4338ca}
+button:disabled{opacity:.6;cursor:wait}
+button.x{border:none;background:none;color:#98a2b3;padding:2px 6px;font-size:16px;line-height:1}
+button.x:hover{color:var(--red);background:none}
+button.link{border:none;background:none;color:var(--accent);padding:2px 4px;font-size:13px}
+.toolbar{position:sticky;top:0;z-index:5;background:rgba(246,247,251,.94);backdrop-filter:blur(6px);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar .spacer{flex:1}
+.summary{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin-top:6px}
+.meter-num{font-size:44px;font-weight:700;line-height:1}
+.meter-label{font-weight:600}
+.bar{height:8px;border-radius:5px;background:#eceff5;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.bar.good>i{background:var(--green)} .bar.mid>i{background:#d99a06} .bar.bad>i{background:var(--red)}
+.dims{display:grid;grid-template-columns:70px 1fr 40px;gap:6px 10px;align-items:center;margin-top:12px;font-size:13px}
+.dims span.pct{text-align:right;color:var(--muted)}
+details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10px}
+.cov{font-size:13px;margin:6px 0 0;padding:0;list-style:none}
+.cov li{padding:3px 0;border-bottom:1px dashed var(--line)}
+.cov .ok{color:var(--green)} .cov .no{color:var(--red)}
+.cov small{color:var(--muted);display:block;margin-left:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px;align-items:start}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;align-items:start}
+@media (max-width:1100px){.grid3{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.summary{grid-template-columns:1fr}}
+.item{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:8px 0;background:#fff}
+.item.g{border-left:4px solid var(--green)} .item.a{border-left:4px solid #d99a06}
+.item.m{border-left:4px solid var(--red)} .item.q{border-left:4px solid var(--accent)} .item.s{border-left:4px solid #98a2b3}
+.item .head{display:flex;gap:8px;align-items:flex-start}
+.item .head .ed{flex:1;min-width:0}
+.ed{padding:1px 3px;border-radius:5px;word-break:break-word}
+.ed:hover{background:#f6f7fb}
+.quote{font-size:12.5px;color:var(--muted);margin:4px 0 0;padding-left:9px;border-left:2px solid var(--line)}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:#eef0f6;color:#475467;margin-right:4px;white-space:nowrap}
+.tag.High{background:var(--red-bg);color:var(--red)} .tag.Medium{background:var(--amber-bg);color:var(--amber)} .tag.Low{background:#eef0f6;color:#475467}
+.tag.term{background:var(--amber-bg);color:var(--amber)} .tag.src{background:var(--blue-bg);color:#3730a3}
+.tag.stated{background:var(--green-bg);color:var(--green)}
+select.pri{width:auto;padding:2px 6px;font-size:12px}
+.add{display:flex;gap:6px;margin-top:8px} .add input{flex:1}
+.empty{color:var(--muted);font-size:13px;padding:6px 2px}
+pre.src{margin:0;white-space:pre-wrap;word-break:break-word;font:13px/1.65 ui-monospace,Menlo,Consolas,monospace;max-height:340px;overflow:auto;background:#fafbfd;border:1px solid var(--line);border-radius:8px;padding:10px}
+pre.src .ln{display:inline-block;width:26px;color:#aab1c2;user-select:none}
+mark.g{background:#c9efd9;border-radius:3px;padding:0 1px} mark.a{background:#fde68a;border-radius:3px;padding:0 1px}
+.legend{font-size:12px;color:var(--muted);margin-top:8px}
+.warn{background:var(--amber-bg);color:#7c4a03;border-radius:8px;padding:8px 12px;margin-top:10px;font-size:13px}
+.log{font-size:13px;color:var(--muted);margin:6px 0 0;padding-left:18px}
+.badge{font-size:12px;background:var(--blue-bg);color:#3730a3;border-radius:999px;padding:2px 10px}
+.tabs{display:flex;gap:6px;margin:8px 0}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chk{display:flex;gap:8px;align-items:flex-start}
+.chk input{margin-top:5px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#101426;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;max-width:90vw}
+#toast.show{opacity:1}
+[hidden]{display:none!important}
+@media print{
+  header.top,.noprint,.toolbar,#input-card,.add,button.x,#reply-card,#msg-card{display:none!important}
+  body{background:#fff} .card{border:1px solid #ccc;break-inside:avoid}
+  .grid3,.grid2{grid-template-columns:1fr} main{padding:0}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>BriefForge</h1>
+  <p>Turn a vague client request into a clear brief: what is confirmed, what is unclear, what is missing, and what to ask.</p>
+</div></header>
+
+<main>
+  <section class="card" id="input-card">
+    <h2>1. Paste the client's request</h2>
+    <p class="sub">An email, a WhatsApp thread or call notes, exactly as received. Nothing gets invented: every confirmed item must quote the client's own words.</p>
+    <textarea id="raw" placeholder="e.g. Hi, we want a website where students can book classes and pay online. Something modern and simple, like Udemy…"></textarea>
+    <div class="row">
+      <select id="ptype" style="width:auto" title="Project type">
+        <option value="auto">Project type: auto-detect</option>
+        <option>Web App</option><option>Mobile App</option><option>Internal Tool</option>
+      </select>
+      <select id="sample" style="width:auto"><option value="">Try a sample…</option></select>
+      <label class="noprint" style="font-size:13px;color:var(--muted)">or upload .txt / .md
+        <input type="file" id="file" accept=".txt,.md,text/plain" style="width:auto;margin-left:6px"></label>
+      <span class="grow"></span>
+      <button class="primary" id="analyze">Analyze request</button>
+    </div>
+  </section>
+
+  <section id="result" hidden>
+    <div class="toolbar noprint">
+      <button class="primary" data-act="copy-md">Copy brief</button>
+      <button data-act="download-md">Download .md</button>
+      <button data-act="print">Print / Save as PDF</button>
+      <span class="spacer"></span>
+      <button data-act="reset">New request</button>
+    </div>
+
+    <div class="card summary">
+      <div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <h2 style="margin:0">Project brief</h2>
+          <select id="type-edit" class="pri noprint" style="width:auto;font-size:13px"></select>
+          <span class="badge" id="engine"></span>
+        </div>
+        <h3>Goal (editable)</h3>
+        <div class="ed" contenteditable="true" data-kind="goal" id="goal"></div>
+        <div id="notes"></div>
+      </div>
+      <div>
+        <div style="display:flex;gap:14px;align-items:flex-end">
+          <div class="meter-num" id="score-num">0%</div>
+          <div><div class="meter-label" id="score-label"></div><div class="sub" style="margin:0">Brief Clarity Score</div></div>
+        </div>
+        <div class="bar" id="score-bar" style="margin-top:10px"><i style="width:0"></i></div>
+        <div class="dims" id="dims"></div>
+        <details class="noprint"><summary>How this score is calculated</summary><ul class="cov" id="cov"></ul></details>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div class="card"><h2>Confirmed requirements</h2><p class="sub">Each one is backed by the client's own words.</p><div id="col-req"></div></div>
+      <div class="card"><h2>Unclear &amp; missing</h2><p class="sub">Vague wording, unstated assumptions and decisions nobody has made yet.</p><div id="col-unclear"></div></div>
+      <div class="card"><h2>Questions for the client</h2><p class="sub">Plain-language, ordered by how much they block the work.</p><div id="col-q"></div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card"><h2>Original request</h2><p class="sub">Line-numbered. Green = confirmed requirement, yellow = unclear wording.</p>
+        <pre class="src" id="src"></pre>
+        <div class="legend"><mark class="g">confirmed</mark> <mark class="a">unclear</mark></div></div>
+      <div class="card"><h2>Deliverables checklist</h2><p class="sub">Tick what is agreed to be in scope. “Suggested” items were not mentioned by the client.</p><div id="deliv"></div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card" id="msg-card"><h2>Client follow-up message</h2>
+        <p class="sub">Built from the open questions you have ticked. Edit freely, then copy.</p>
+        <div class="row" style="margin-top:0">
+          <input type="text" id="client-name" class="grow" placeholder="Client's first name (optional)">
+          <input type="text" id="my-name" class="grow" placeholder="Your name (optional)">
+        </div>
+        <div class="tabs"><button data-act="tab-email" id="tab-email" class="on">Email</button><button data-act="tab-wa" id="tab-wa">WhatsApp</button><button class="link" data-act="regen">Regenerate</button></div>
+        <textarea id="msg" style="min-height:260px"></textarea>
+        <div class="row"><button class="primary" data-act="copy-msg">Copy message</button></div>
+      </div>
+      <div class="card" id="reply-card"><h2>Client replied? Paste it here</h2>
+        <p class="sub">BriefForge matches the reply to open questions, moves answers into Confirmed Requirements (quoted), and updates the score.</p>
+        <textarea id="reply" placeholder="Paste the client's reply…"></textarea>
+        <div class="row"><button class="primary" id="merge">Merge reply into brief</button></div>
+        <h3>Activity</h3><ul class="log" id="log"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = p => p + Math.random().toString(36).slice(2, 8);
+const STORE = "briefforge:v1";
+let brief = null, msgKind = "email", msgEdited = false, timer = null, categories = [];
+
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 2600); }
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined);
+  if (!r.ok) { let m = r.statusText; try { const j = await r.json(); m = typeof j.detail === "string" ? j.detail : "Please check your input (the request needs at least 10 characters)."; } catch {} throw new Error(m); }
+  return r.json();
+}
+function save() { try { localStorage.setItem(STORE, JSON.stringify(brief)); } catch {} }
+
+/* ---------------------------------------------------------------- actions */
+async function analyze() {
+  const text = $("#raw").value.trim();
+  if (text.length < 10) return toast("Paste the client's request first (at least a sentence).");
+  const b = $("#analyze"); b.disabled = true; b.textContent = "Analyzing…";
+  try { brief = await api("/api/analyze", { text, project_type: $("#ptype").value }); msgEdited = false; render(); save(); $("#result").scrollIntoView({ behavior: "smooth" }); }
+  catch (e) { toast("Could not analyze: " + e.message); }
+  finally { b.disabled = false; b.textContent = "Analyze request"; }
+}
+async function commit() {
+  clearTimeout(timer);
+  try { brief = await api("/api/rescore", brief); render(); save(); } catch (e) { toast("Could not update: " + e.message); }
+}
+function schedule(ms = 350) { clearTimeout(timer); timer = setTimeout(commit, ms); }
+async function merge() {
+  const t = $("#reply").value.trim();
+  if (t.length < 3) return toast("Paste the client's reply first.");
+  const b = $("#merge"); b.disabled = true; b.textContent = "Merging…";
+  try { brief = await api("/api/merge", { brief: brief, reply_text: t }); $("#reply").value = ""; msgEdited = false; render(); save(); toast(brief.log[brief.log.length - 1]); }
+  catch (e) { toast("Could not merge: " + e.message); }
+  finally { b.disabled = false; b.textContent = "Merge reply into brief"; }
+}
+
+/* ---------------------------------------------------------------- render */
+function render() {
+  if (!brief) return;
+  $("#result").hidden = false;
+  $("#goal").textContent = brief.goal || "";
+  $("#engine").textContent = "Engine: " + brief.engine;
+  const te = $("#type-edit");
+  te.innerHTML = categories.map(c => `<option ${c === brief.project_type ? "selected" : ""}>${esc(c)}</option>`).join("");
+  $("#notes").innerHTML = brief.notes.map(n => `<div class="warn">${esc(n)}</div>`).join("");
+
+  const c = brief.clarity, cls = c.score >= 70 ? "good" : c.score >= 40 ? "mid" : "bad";
+  $("#score-num").textContent = c.score + "%"; $("#score-label").textContent = c.label;
+  const bar = $("#score-bar"); bar.className = "bar " + cls; bar.firstElementChild.style.width = c.score + "%";
+  $("#dims").innerHTML = Object.entries(c.dimensions).map(([d, v]) => `<span>${d}</span><div class="bar ${v >= 70 ? "good" : v >= 40 ? "mid" : "bad"}"><i style="width:${v}%"></i></div><span class="pct">${v}%</span>`).join("");
+  $("#cov").innerHTML = c.items.map(i => `<li><span class="${i.covered ? "ok" : "no"}">${i.covered ? "✓" : "✗"}</span> <b>${esc(i.dimension)}</b>: ${esc(i.label)} <span class="tag ${i.priority}">${i.priority}</span>${i.covered ? `<small>“${esc(i.evidence)}”</small>` : ""}</li>`).join("");
+
+  $("#col-req").innerHTML = brief.requirements.map(r => `
+    <div class="item g"><div class="head">
+      <div class="ed" contenteditable="true" data-kind="req" data-id="${r.id}">${esc(r.text)}</div>
+      <button class="x noprint" data-act="del-req" data-id="${r.id}" title="Remove">×</button></div>
+      <div><span class="tag">${esc(r.dimension)}</span><span class="tag src">${esc(r.source)}${r.line ? " · line " + r.line : ""}</span></div>
+      ${r.quote && r.quote !== r.text ? `<div class="quote">“${esc(r.quote)}”</div>` : (r.quote ? `<div class="quote">verbatim from client</div>` : "")}
+    </div>`).join("") || `<div class="empty">Nothing in the request could be confirmed as a requirement yet.</div>`;
+  $("#col-req").innerHTML += `<div class="add noprint"><input type="text" id="new-req" placeholder="Add a requirement…"><button data-act="add-req">Add</button></div>`;
+
+  let u = "";
+  u += `<h3 style="margin-top:0">Unclear wording (${brief.ambiguities.length})</h3>`;
+  u += brief.ambiguities.map(a => `
+    <div class="item a"><div class="head">
+      <div class="ed" contenteditable="true" data-kind="amb" data-id="${a.id}">${esc(a.issue)}</div>
+      <button class="x noprint" data-act="del-amb" data-id="${a.id}" title="Mark as clarified / remove">×</button></div>
+      ${a.term ? `<span class="tag term">${esc(a.term)}</span>` : ""}${a.source !== "Original request" ? `<span class="tag src">${esc(a.source)}</span>` : ""}
+      ${a.quote ? `<div class="quote">“${esc(a.quote)}”</div>` : ""}</div>`).join("") || `<div class="empty">No vague wording found.</div>`;
+  if (brief.assumptions.length) {
+    u += `<h3>Assumptions to confirm (${brief.assumptions.length})</h3>` + brief.assumptions.map(s => `
+      <div class="item s"><div class="head"><div class="ed" contenteditable="true" data-kind="ass" data-id="${s.id}">${esc(s.text)}</div>
+      <button class="x noprint" data-act="del-ass" data-id="${s.id}" title="Remove">×</button></div>
+      <div class="quote">${esc(s.reason)}</div>
+      <button class="link noprint" data-act="promote" data-id="${s.id}">Client confirmed → make requirement</button></div>`).join("");
+  }
+  u += `<h3>Missing decisions (${brief.missing.length})</h3>`;
+  u += brief.missing.map(m => `<div class="item m"><div><span class="tag ${m.priority}">${m.priority}</span><span class="tag">${esc(m.dimension)}</span> <b>${esc(m.label)}</b></div><div class="quote">${esc(m.why)}</div></div>`).join("") || `<div class="empty">All checklist areas are covered. 🎉</div>`;
+  $("#col-unclear").innerHTML = u;
+
+  const open = brief.questions.filter(q => q.status === "open"), done = brief.questions.filter(q => q.status === "answered");
+  const qHtml = q => `
+    <div class="item q"><div class="head">
+      <input type="checkbox" class="noprint" data-input="qsel" data-id="${q.id}" ${q.selected ? "checked" : ""} title="Include in client message">
+      <div class="ed" contenteditable="true" data-kind="q" data-id="${q.id}">${esc(q.text)}</div>
+      <button class="x noprint" data-act="del-q" data-id="${q.id}" title="Remove question">×</button></div>
+      <div style="margin-top:4px"><select class="pri noprint" data-input="qpri" data-id="${q.id}">${["High", "Medium", "Low"].map(p => `<option ${p === q.priority ? "selected" : ""}>${p}</option>`).join("")}</select>
+      <span class="tag ${q.priority}" style="display:none">${q.priority}</span></div>
+      <input type="text" class="noprint" style="margin-top:6px" data-input="qans" data-id="${q.id}" placeholder="Client's answer (type to resolve)…" value="${esc(q.answer)}"></div>`;
+  let h = `<h3 style="margin-top:0">Open (${open.length})</h3>` + (open.map(qHtml).join("") || `<div class="empty">No open questions.</div>`);
+  h += `<div class="add noprint"><input type="text" id="new-q" placeholder="Add your own question…"><button data-act="add-q">Add</button></div>`;
+  if (done.length) h += `<details style="margin-top:12px"><summary>Answered (${done.length})</summary>` + done.map(q => `
+    <div class="item g"><div class="head"><div class="ed" style="flex:1">${esc(q.text)}</div>
+    <button class="x noprint" data-act="reopen" data-id="${q.id}" title="Reopen">↺</button></div>
+    <div class="quote">${esc(q.answer)}${q.answer_source ? " · " + esc(q.answer_source) : ""}</div></div>`).join("") + `</details>`;
+  $("#col-q").innerHTML = h;
+
+  $("#src").innerHTML = annotate();
+  $("#deliv").innerHTML = brief.deliverables.map(d => `
+    <div class="item" style="margin:6px 0"><div class="chk">
+      <input type="checkbox" data-input="dchk" data-id="${d.id}" ${d.checked ? "checked" : ""}>
+      <div class="ed" style="flex:1" contenteditable="true" data-kind="del" data-id="${d.id}">${esc(d.text)}</div>
+      <span class="tag ${d.status === "stated" ? "stated" : ""}">${d.status === "stated" ? "client stated" : "suggested"}</span>
+      <button class="x noprint" data-act="del-d" data-id="${d.id}" title="Remove">×</button></div>
+      ${d.quote ? `<div class="quote">“${esc(d.quote)}”</div>` : ""}</div>`).join("") +
+    `<div class="add noprint"><input type="text" id="new-d" placeholder="Add a deliverable…"><button data-act="add-d">Add</button></div>`;
+  $("#log").innerHTML = brief.log.map(l => `<li>${esc(l)}</li>`).join("");
+  if (!msgEdited) buildMsg();
+}
+
+function annotate() {
+  const reqQ = brief.requirements.filter(r => r.source === "Original request" && r.quote).map(r => r.quote.toLowerCase());
+  const amb = brief.ambiguities.filter(a => a.source === "Original request" && a.term).map(a => a.term.toLowerCase());
+  return brief.original_request.split("\n").map((ln, i) => {
+    const low = ln.toLowerCase(), cls = new Array(ln.length).fill(0);
+    for (const q of reqQ) { const k = low.indexOf(q); if (k >= 0) for (let j = k; j < k + q.length; j++) cls[j] = 1; }
+    for (const t of amb) { const k = low.indexOf(t); if (k >= 0) for (let j = k; j < k + t.length; j++) cls[j] = 2; }
+    let out = "", j = 0;
+    while (j < ln.length) {
+      let e = j; while (e < ln.length && cls[e] === cls[j]) e++;
+      const seg = esc(ln.slice(j, e));
+      out += cls[j] === 1 ? `<mark class="g">${seg}</mark>` : cls[j] === 2 ? `<mark class="a">${seg}</mark>` : seg; j = e;
+    }
+    return `<span class="ln">${i + 1}</span>${out}`;
+  }).join("\n");
+}
+
+/* --------------------------------------------------------- client message */
+const ORDER = { High: 0, Medium: 1, Low: 2 };
+function buildMsg() {
+  if (!brief) return;
+  const qs = brief.questions.filter(q => q.status === "open" && q.selected).sort((a, b) => ORDER[a.priority] - ORDER[b.priority]);
+  const client = $("#client-name").value.trim(), me = $("#my-name").value.trim();
+  const list = qs.map((q, i) => `${i + 1}. ${q.text}`).join("\n");
+  let t;
+  if (!qs.length) t = "No open questions are selected. Tick some questions in the right-hand column of the brief.";
+  else if (msgKind === "email") t =
+`Subject: A few quick questions before we start
+
+Hi${client ? " " + client : ""},
+
+Thank you for sharing the details of your ${brief.project_type.toLowerCase()} project. To make sure we build exactly what you have in mind, could you help us with a few quick questions?
+
+${list}
+
+Short answers are perfectly fine. Once we have these, we can confirm the scope, timeline and cost.
+
+Best regards,
+${me || "[Your name]"}`;
+  else t =
+`Hi${client ? " " + client : ""}! Thanks for the details. Quick questions so we get this exactly right:
+
+${list}
+
+Short answers are fine. Thank you!${me ? "\n- " + me : ""}`;
+  $("#msg").value = t;
+}
+
+/* ---------------------------------------------------------------- export */
+function toMarkdown() {
+  const b = brief, L = [];
+  L.push("# Project Brief", "", `**Project type:** ${b.project_type}  ·  **Clarity score:** ${b.clarity.score}% (${b.clarity.label})`, "");
+  L.push("## Goal", b.goal || "_Not stated_", "");
+  L.push("## Original request", ...b.original_request.split("\n").map(l => "> " + l), "");
+  L.push("## Confirmed requirements");
+  b.requirements.forEach(r => { L.push(`- ${r.text}`); if (r.quote && r.quote !== r.text) L.push(`  - _“${r.quote}”_`); L.push(`  - Source: ${r.source}${r.line ? ", line " + r.line : ""} · ${r.dimension}`); });
+  if (!b.requirements.length) L.push("_None confirmed yet._");
+  L.push("", "## Unclear wording");
+  b.ambiguities.forEach(a => L.push(`- ${a.term ? "**" + a.term + "**: " : ""}${a.issue}${a.quote ? ` (“${a.quote}”)` : ""}`));
+  if (!b.ambiguities.length) L.push("_None._");
+  if (b.assumptions.length) { L.push("", "## Assumptions to confirm"); b.assumptions.forEach(s => L.push(`- ${s.text} (${s.reason})`)); }
+  L.push("", "## Missing decisions");
+  b.missing.forEach(m => L.push(`- [${m.priority}] ${m.dimension}: ${m.label}`));
+  if (!b.missing.length) L.push("_All checklist areas covered._");
+  L.push("", "## Deliverables checklist");
+  b.deliverables.forEach(d => L.push(`- [${d.checked ? "x" : " "}] ${d.text}${d.status === "stated" ? " _(client stated)_" : " _(suggested)_"}`));
+  L.push("", "## Questions for the client");
+  const open = b.questions.filter(q => q.status === "open").sort((x, y) => ORDER[x.priority] - ORDER[y.priority]);
+  open.forEach((q, i) => L.push(`${i + 1}. **[${q.priority}]** ${q.text}`));
+  if (!open.length) L.push("_No open questions._");
+  const done = b.questions.filter(q => q.status === "answered");
+  if (done.length) { L.push("", "## Answered questions"); done.forEach(q => L.push(`- ${q.text}  \n  → ${q.answer}${q.answer_source ? " (" + q.answer_source + ")" : ""}`)); }
+  L.push("", "---", `_Generated with BriefForge · ${new Date().toLocaleDateString()}_`);
+  return L.join("\n");
+}
+async function copy(text, ok) {
+  try { await navigator.clipboard.writeText(text); }
+  catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+  toast(ok);
+}
+
+/* ---------------------------------------------------------------- events */
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const id = el.dataset.id, act = el.dataset.act;
+  const rm = key => { brief[key] = brief[key].filter(x => x.id !== id); commit(); };
+  switch (act) {
+    case "copy-md": copy(toMarkdown(), "Brief copied to clipboard"); break;
+    case "download-md": { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([toMarkdown()], { type: "text/markdown" })); a.download = "project-brief.md"; a.click(); break; }
+    case "print": window.print(); break;
+    case "reset": brief = null; try { localStorage.removeItem(STORE); } catch {} $("#result").hidden = true; $("#raw").value = ""; window.scrollTo({ top: 0, behavior: "smooth" }); break;
+    case "del-req": rm("requirements"); break;
+    case "del-amb": rm("ambiguities"); break;
+    case "del-ass": rm("assumptions"); break;
+    case "del-d": rm("deliverables"); break;
+    case "del-q": { const q = brief.questions.find(x => x.id === id); if (q && q.item_id) brief.dismissed.push(q.item_id); rm("questions"); break; }
+    case "reopen": { const q = brief.questions.find(x => x.id === id); if (q) { q.answer = ""; q.answer_source = ""; } commit(); break; }
+    case "promote": { const s = brief.assumptions.find(x => x.id === id); if (s) { brief.requirements.push({ id: uid("r"), text: s.text, quote: "", source: "Confirmed by you", dimension: "Scope", line: null }); brief.assumptions = brief.assumptions.filter(x => x.id !== id); } commit(); break; }
+    case "add-req": { const v = $("#new-req").value.trim(); if (v) { brief.requirements.push({ id: uid("r"), text: v, quote: "", source: "Added by you", dimension: "Scope", line: null }); commit(); } break; }
+    case "add-q": { const v = $("#new-q").value.trim(); if (v) { brief.questions.push({ id: uid("q"), item_id: "", priority: "Medium", text: v, status: "open", answer: "", answer_source: "", selected: true }); msgEdited = false; commit(); } break; }
+    case "add-d": { const v = $("#new-d").value.trim(); if (v) { brief.deliverables.push({ id: uid("d"), text: v, status: "suggested", quote: "", checked: true }); commit(); } break; }
+    case "tab-email": msgKind = "email"; $("#tab-email").classList.add("on"); $("#tab-wa").classList.remove("on"); msgEdited = false; buildMsg(); break;
+    case "tab-wa": msgKind = "wa"; $("#tab-wa").classList.add("on"); $("#tab-email").classList.remove("on"); msgEdited = false; buildMsg(); break;
+    case "regen": msgEdited = false; buildMsg(); break;
+    case "copy-msg": copy($("#msg").value, "Message copied"); break;
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.matches("#new-req,#new-q,#new-d")) { e.preventDefault(); e.target.nextElementSibling.click(); }
+});
+document.addEventListener("focusout", e => {
+  const el = e.target; if (!brief || !el.matches || !el.matches("[contenteditable][data-kind]")) return;
+  const v = el.textContent.trim(), id = el.dataset.id;
+  const set = (arr, f) => { const o = brief[arr].find(x => x.id === id); if (o && o[f] !== v) { o[f] = v; schedule(); } };
+  switch (el.dataset.kind) {
+    case "goal": if (brief.goal !== v) { brief.goal = v; save(); } break;
+    case "req": set("requirements", "text"); break;
+    case "amb": set("ambiguities", "issue"); break;
+    case "ass": set("assumptions", "text"); break;
+    case "q": set("questions", "text"); msgEdited = false; break;
+    case "del": set("deliverables", "text"); break;
+  }
+});
+document.addEventListener("paste", e => {
+  if (e.target.matches && e.target.matches("[contenteditable]")) { e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain")); }
+});
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.id === "type-edit") { brief.project_type = el.value; commit(); return; }
+  const k = el.dataset && el.dataset.input; if (!k || !brief) return;
+  const q = brief.questions.find(x => x.id === el.dataset.id);
+  if (k === "qsel" && q) { q.selected = el.checked; msgEdited = false; buildMsg(); save(); }
+  if (k === "qpri" && q) { q.priority = el.value; msgEdited = false; commit(); }
+  if (k === "qans" && q) { q.answer = el.value.trim(); q.answer_source = q.answer ? "Your note" : ""; msgEdited = false; commit(); }
+  if (k === "dchk") { const d = brief.deliverables.find(x => x.id === el.dataset.id); if (d) { d.checked = el.checked; save(); } }
+});
+$("#msg").addEventListener("input", () => { msgEdited = true; });
+$("#client-name").addEventListener("input", () => { msgEdited = false; buildMsg(); });
+$("#my-name").addEventListener("input", () => { msgEdited = false; buildMsg(); });
+$("#analyze").addEventListener("click", analyze);
+$("#merge").addEventListener("click", merge);
+$("#file").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader(); rd.onload = () => { $("#raw").value = String(rd.result).slice(0, 20000); toast("File loaded. Click Analyze."); }; rd.readAsText(f);
+});
+$("#sample").addEventListener("change", e => {
+  const s = window.SAMPLES && window.SAMPLES[e.target.value]; if (s) { $("#raw").value = s.text; $("#ptype").value = "auto"; }
+});
+
+/* ------------------------------------------------------------------ boot */
+(async function () {
+  try {
+    const d = await api("/api/samples"); window.SAMPLES = d.samples; categories = d.categories;
+    $("#sample").innerHTML = `<option value="">Try a sample…</option>` + d.samples.map((s, i) => `<option value="${i}">${esc(s.name)}</option>`).join("");
+  } catch { categories = ["Web App", "Mobile App", "Internal Tool"]; }
+  try { const s = localStorage.getItem(STORE); if (s) { brief = JSON.parse(s); $("#raw").value = brief.original_request; render(); } } catch {}
+})();
+</script>
+</body>
+</html>
