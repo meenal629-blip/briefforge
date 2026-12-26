@@ -4,12 +4,14 @@ services:
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
     healthCheckPath: /api/health
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.7
       - key: GEMINI_API_KEY
         sync: false   # paste your key in the Render dashboard; the app works without it (rule engine)
-      - key: GEMINI_MODEL
-        value: gemini-2.0-flash
+      # Optional, set in the dashboard when you want saved briefs to survive redeploys:
+      #   DATABASE_URL  = the Internal Database URL of a Render (or Neon/Supabase) Postgres database
+      #   GEMINI_MODEL  = leave empty to use the built-in list of current models
+      #   GEMINI_HOURLY_LIMIT = AI analyses allowed per visitor per hour (default 40)

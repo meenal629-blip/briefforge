@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 DIM_WEIGHTS = {"Scope": 30, "Users": 20, "Tech": 20, "Timeline": 15, "Budget": 15}
 PRIORITY_WEIGHT = {"High": 3, "Medium": 2, "Low": 1}
-CATEGORIES = ["Web App", "Mobile App", "Internal Tool"]
+CATEGORIES = ["Web App", "Mobile App", "E-Commerce", "Internal Tool"]
 
 
 @dataclass(frozen=True)
@@ -52,7 +52,9 @@ COMMON = [
          "Who will use this (for example customers, staff, admins), and should each group see or do different things?",
          "User types decide screens, permissions and the amount of work."),
     Item("volume", "Users", "Expected number of users", "Medium",
-         r"(\d[\d,]*\s*\+?\s*(users|customers|students|employees|orders|visitors|requests|people|members|clients)\b|"
+         r"(\d[\d,]*\s*\+?\s*(users|customers|students|employees|orders|visitors|requests|people|members|clients|sellers|"
+         r"buyers|vendors|drivers|riders|patients|staff|agents|merchants|artisans|shoppers|subscribers|learners|"
+         r"faculty|doctors)\b|"
          r"\b(concurrent|scale|traffic|per (day|month|week)|thousands?|millions?)\b)",
          "Roughly how many people do you expect to use it in the first year?",
          "Scale affects hosting, architecture and cost."),
@@ -87,7 +89,7 @@ COMMON = [
     Item("budget", "Budget", "Budget range", "High",
          r"(₹\s?\d|\$\s?\d|€\s?\d|£\s?\d|\brs\.?\s?\d|\binr\s?\d|\busd\s?\d|"
          r"\d[\d,\.]*\s?(lakhs?|lacs?|crores?|k|inr|usd|rupees|dollars)\b|"
-         r"\bbudget (is|of|around|up to|under|max|range|cap)\b)",
+         r"\bbudget\b[^.!?\n\d]{0,25}\d[\d,\.]{3,})",
          "What budget range have you set aside for this project?",
          "Budget decides what is realistic and how the work is phased."),
     Item("support", "Budget", "Post-launch support & payment terms", "Medium",
@@ -122,7 +124,7 @@ MOBILE_EXTRA = [
          "Does the app need to work without an internet connection?",
          "Offline support is a significant technical decision."),
     Item("store", "Tech", "App store accounts & publishing", "Medium",
-         r"\b(app store|play store|developer account|publish\w*|testflight)\b",
+         r"\b(app store|play store|developer accounts?|publish\w*|testflight)\b",
          "Do you already have Apple/Google developer accounts, or should we help set them up?",
          "Store publishing has lead times and account requirements."),
 ]
@@ -142,17 +144,62 @@ INTERNAL_EXTRA = [
          "Compliance can change hosting and architecture."),
 ]
 
+ECOM_EXTRA = [
+    Item("catalog", "Scope", "Product catalogue size & variants", "High",
+         r"(\d[\d,]*\s*\+?\s*(products?|skus?|items?|listings?)\b|\b(catalou?g(ue)?|skus?|variants?|sizes?|"
+         r"categories|bulk upload|csv upload|product pages?)\b)",
+         "About how many products will you list at launch, and do they come in sizes, colours or other options?",
+         "Catalogue size and variants decide the admin tools and data model."),
+    Item("payments_ec", "Tech", "Payment methods", "High",
+         r"\b(payments?|pay(s|ing)?|razorpay|stripe|paypal|upi|cod|cash on delivery|cards?|net ?banking|wallets?|emi|"
+         r"payu|paytm|cashfree)\b",
+         "How should customers pay: UPI, cards, net banking, wallets, or cash on delivery?",
+         "Payment methods drive gateway choice, fees and checkout design."),
+    Item("shipping", "Tech", "Shipping & delivery", "High",
+         r"\b(shipping|deliver(y|ies|ed)?|courier|delhivery|shiprocket|bluedart|dtdc|pin ?codes?|dispatch|"
+         r"pick ?up|logistics)\b",
+         "Where will you deliver (one city, all of India, abroad), and do you use a courier service already?",
+         "Shipping rules and courier integrations change checkout and order handling."),
+    Item("tax", "Scope", "Tax / GST invoices", "Medium",
+         r"\b(gst|vat|tax(es)?|invoices?|hsn)\b",
+         "Do you need GST invoices generated automatically for each order?",
+         "Tax handling affects pricing display and invoicing."),
+    Item("returns", "Scope", "Returns & refunds policy", "Medium",
+         r"\b(returns?|refunds?|exchanges?|cancell?ations?|replacements?)\b",
+         "What is your policy on returns, exchanges and refunds, and should customers be able to request them online?",
+         "Returns flows need their own screens and admin handling."),
+    Item("stock", "Tech", "Stock / inventory tracking", "Medium",
+         r"\b(stock|inventory|out of stock|low stock|quantity|quantities)\b",
+         "Should the website track how many items are in stock and hide or flag items that sell out?",
+         "Stock tracking affects the data model and daily operations."),
+    Item("promos", "Scope", "Discounts, coupons & offers", "Low",
+         r"\b(coupons?|discounts?|offers?|promo(code)?s?|vouchers?|loyalty|referral|sale|bundles?)\b",
+         "Do you plan to run discounts, coupon codes or sales?",
+         "Promotions add pricing rules that are easier to plan early."),
+]
+
 PRIORITY_OVERRIDES = {
     "Internal Tool": {"design": "Low", "volume": "Low", "languages": "Low", "support": "Medium"},
     "Mobile App": {"hosting": "Low"},
+    "E-Commerce": {"volume": "Medium", "design": "High", "support": "Medium"},
     "Web App": {},
 }
 
 
-def items_for(project_type: str) -> list[Item]:
-    extras = {"Web App": WEB_EXTRA, "Mobile App": MOBILE_EXTRA, "Internal Tool": INTERNAL_EXTRA}.get(
-        project_type, WEB_EXTRA
-    )
+def custom_item(c) -> Item:
+    """Build a checklist Item from a user-defined entry (keywords match the START of words)."""
+    get = (lambda k: c.get(k)) if isinstance(c, dict) else (lambda k: getattr(c, k))
+    kws = [k.strip() for k in str(get("keywords") or "").split(",") if k.strip()]
+    pattern = r"\b(" + "|".join(re.escape(k) for k in kws) + r")" if kws else r"(?!x)x"
+    label = str(get("label")).strip()
+    return Item(str(get("id")), get("dimension"), label, get("priority"), pattern,
+                (get("question") or "").strip() or f"Can you tell us about: {label}?",
+                "Custom checklist item added for this project.")
+
+
+def base_items(project_type: str) -> list[Item]:
+    extras = {"Web App": WEB_EXTRA, "Mobile App": MOBILE_EXTRA, "E-Commerce": WEB_EXTRA[:1] + ECOM_EXTRA,
+              "Internal Tool": INTERNAL_EXTRA}.get(project_type, WEB_EXTRA)
     overrides = PRIORITY_OVERRIDES.get(project_type, {})
     items = []
     for it in COMMON + extras:
@@ -162,15 +209,27 @@ def items_for(project_type: str) -> list[Item]:
     return items
 
 
+def items_for(project_type: str, disabled=None, custom=None) -> list[Item]:
+    off = set(disabled or [])
+    items = [it for it in base_items(project_type) if it.id not in off]
+    items += [custom_item(c) for c in (custom or [])]
+    return items
+
+
 def detect_type(text: str) -> str:
     t = text.lower()
+
+    def n(p):
+        return len(re.findall(p, t))
+
     scores = {
-        "Mobile App": 2 * len(re.findall(r"\b(mobile app|android|ios|iphone|play store|app store|apk)\b", t))
-        + len(re.findall(r"\b(app)\b", t)),
-        "Internal Tool": 2 * len(re.findall(r"\b(internal|back[- ]office|inventory|crm|erp|payroll|our (team|staff|employees)|"
-                                            r"excel|spreadsheets?|admin panel)\b", t)),
-        "Web App": 2 * len(re.findall(r"\b(website|web ?app|landing page|portal|web)\b", t))
-        + len(re.findall(r"\b(online|site|browser)\b", t)),
+        "Mobile App": 2 * n(r"\b(mobile app|android|ios|iphone|play store|app store|apk)\b") + n(r"\b(app)\b"),
+        "Internal Tool": 2 * n(r"\b(internal|back[- ]office|inventory|crm|erp|payroll|our (team|staff|employees)|"
+                               r"excel|spreadsheets?|admin panel|employees|dashboard)\b"),
+        "Web App": 2 * n(r"\b(website|web ?app|landing page|portal|web)\b") + n(r"\b(online|site|browser)\b"),
+        "E-Commerce": 3 * n(r"\b(e-?commerce|online (store|shop)|web ?shop|storefront|shopify|woocommerce|marketplace|"
+                            r"dropship\w*)\b")
+        + n(r"\b(cart|checkout|catalou?g(ue)?|add to cart|sell(ing)? (our |my )?(products|items|online))\b"),
     }
     best = max(scores, key=lambda k: scores[k])
     return best if scores[best] > 0 else "Web App"

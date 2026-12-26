@@ -1,50 +1,63 @@
 # BriefForge
 
 Turn a vague client request into a structured, evidence-backed project brief.
-Team **Driven Minds**: Ayush Kumar, Meenal Choudhary, Pragya Kinkar.
+Team **Driven Minds**: Ayush Kumar, Meenal Choudhary, Pragya Kinkar. CodeUnited India 2026, Round 3.
 
-Paste an email, chat thread or call notes. BriefForge returns:
+Paste an email, chat thread, call notes or upload a PDF. BriefForge returns:
 
 - **Confirmed requirements**, each with the client's verbatim quote and line number
 - **Unclear wording** (vague or subjective phrases, tensions such as "cheap but premium")
-- **Missing decisions** found by deterministic, category-specific checklists
+- **Missing decisions** found by category-specific checklists
 - **Questions for the client**, plain-language and prioritised
-- A **deliverables checklist**
-- A **Brief Clarity Score** (0–100) with per-dimension breakdown and a transparent coverage list
+- A **deliverables checklist** and a **Brief Clarity Score** (0-100) with a per-dimension breakdown
 
-Everything is editable. Copy the brief, download Markdown, print to PDF, generate an email or
-WhatsApp follow-up, then paste the client's reply to merge it into the brief and update the score.
+Everything is editable. Copy it, download Markdown, generate an email or WhatsApp follow-up, or paste the client's reply to merge it in and update the score.
+
+## Round 3 features
+
+1. **Live Gemini + benchmark.** Gemini structured extraction with a quote-verification guardrail (an AI requirement whose quote is not in the source becomes an assumption). Falls back to the rule engine on any failure. A 16-case benchmark (`Benchmark` tab or CLI) scores both engines.
+2. **PDF upload and custom checklists.** Upload PDF / .txt / .md (drag and drop). New **E-Commerce** category. Toggle checklist items off and add your own with keywords.
+3. **Storage and history.** Multiple saved briefs, autosave, version snapshots with a score sparkline, before/after diff, restore, and **read-only share links** (`/s/<token>`).
 
 ## Run locally
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env            # optional: add GEMINI_API_KEY
+cp .env.example .env            # optional
 uvicorn app.main:app --reload   # http://localhost:8000
-pytest -q
+python3 -m pytest -q tests      # 36 tests
+```
+
+## Environment variables
+
+| Variable | Purpose |
+|---|---|
+| `GEMINI_API_KEY` | Enables the live Gemini engine. Leave unset for rules only. Set it in Render's Environment tab, never in the repo. |
+| `GEMINI_MODEL` | Optional model to try first. Retired names are ignored. |
+| `GEMINI_HOURLY_LIMIT` | Gemini calls per IP per hour (default 40), then rules take over. |
+| `DATABASE_URL` | Optional Postgres URL for durable storage. Without it, SQLite at `./data/briefforge.db` is used. |
+| `DB_PATH` | Optional SQLite file path. |
+
+Render's free web service wipes local disk on restart or redeploy. For briefs that survive, create a free Render Postgres and set `DATABASE_URL`. The browser also keeps a copy and silently recreates a brief if the server lost it.
+
+## Benchmark and tests
+
+```bash
+python3 -m app.benchmark --engine rules --verbose
+python3 -m app.benchmark --engine both --verbose --out results.json   # needs GEMINI_API_KEY
+python3 -m pytest -q tests                                            # backend
+python3 tests/e2e_browser.py                                          # Playwright; needs a running server (BASE_URL)
 ```
 
 ## How it works
 
-1. `text.py` splits the input into line-referenced sentences (handles bullets, WhatsApp exports, greetings).
-2. `extractor.py` extracts requirements, vague wording and deliverables.
-   - With `GEMINI_API_KEY` set: Gemini structured JSON output, validated by Pydantic. **Every requirement
-     must carry a quote that exists in the source text**; otherwise it is downgraded to an *assumption*.
-   - Without a key, or if Gemini fails: the rule engine runs, so the app never breaks.
-3. `checklists.py` + `audit.py` score coverage against Web App / Mobile App / Internal Tool rubrics
-   (Scope, Users, Tech, Timeline, Budget), derive the missing items and generate the client questions.
-4. `audit.merge_reply` matches pasted client replies to open questions, moves quoted answers into
-   confirmed requirements and recomputes the score.
+1. `text.py` splits input into line-referenced sentences.
+2. `extractor.py` runs Gemini (`gemini.py`) or the rule engine, then verifies every quote.
+3. `checklists.py` + `audit.py` score coverage (Scope 30, Users 20, Tech 20, Timeline 15, Budget 15) and generate questions.
+4. `db.py` stores projects and versions (SQLAlchemy Core, SQLite or Postgres). An anonymous owner key in the browser scopes your briefs.
+5. `diff.py` compares versions; `files.py` extracts text from uploads.
 
-The server is stateless; the browser keeps the brief (and restores it on reload).
+## Deploy (Render)
 
-## Deploy (Render, one service, one public URL)
-
-1. Push this folder to a public GitHub repo.
-2. On Render: **New → Blueprint** (uses `render.yaml`) or **New → Web Service** with
-   build `pip install -r requirements.txt` and start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
-3. Optional: set `GEMINI_API_KEY` in the service's environment.
-4. Open the URL in a private window to confirm it works without sign-in.
-
-Note: Render's free tier sleeps after inactivity, so open the link once shortly before judging.
+Push to GitHub. `render.yaml` defines the service; Render auto-deploys on each push.

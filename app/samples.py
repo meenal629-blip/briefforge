@@ -35,4 +35,16 @@ SAMPLES = [
             "- Budget around ₹3 lakh, want it live by end of March\n"
         ),
     },
+    {
+        "name": "Jewellery online store (email)",
+        "type": "auto",
+        "text": (
+            "Hello,\n\n"
+            "We sell handmade silver jewellery and want an online store. We have about 150 products, some with sizes. "
+            "Customers should pay with UPI and cards, and we ship across India with Delhivery. We need GST invoices. "
+            "We are looking for something elegant. Maybe we can add discount codes later.\n\n"
+            "Budget is around Rs 1.2 lakh and we would like to launch by 1 March.\n\n"
+            "Regards,\nAnita"
+        ),
+    },
 ]

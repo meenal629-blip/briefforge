@@ -80,6 +80,15 @@ class Reply(BaseModel):
     text: str
 
 
+class CustomItem(BaseModel):
+    id: str
+    dimension: Dimension = "Scope"
+    label: str = Field(min_length=1, max_length=120)
+    priority: Priority = "Medium"
+    keywords: str = Field(default="", max_length=300)  # comma-separated, match the start of words
+    question: str = Field(default="", max_length=300)
+
+
 class Brief(BaseModel):
     project_type: str = "Web App"
     detected_type: str = ""
@@ -94,6 +103,9 @@ class Brief(BaseModel):
     clarity: Clarity = Field(default_factory=Clarity)
     replies: list[Reply] = Field(default_factory=list)
     dismissed: list[str] = Field(default_factory=list)
+    disabled_items: list[str] = Field(default_factory=list)  # checklist items the user switched off
+    custom_items: list[CustomItem] = Field(default_factory=list)  # checklist items the user added
+    stats: dict[str, int] = Field(default_factory=dict)  # e.g. ai_ungrounded_dropped
     engine: str = "rules"
     notes: list[str] = Field(default_factory=list)  # warnings (e.g. dropped claims)
     log: list[str] = Field(default_factory=list)  # activity history
@@ -104,11 +116,36 @@ class Brief(BaseModel):
 class AnalyzeRequest(BaseModel):
     text: str = Field(min_length=10, max_length=20000)
     project_type: str = "auto"
+    engine: Literal["auto", "rules", "gemini"] = "auto"
+
+
+class ProjectCreate(BaseModel):
+    brief: "Brief"
+    title: str = Field(default="", max_length=200)
+
+
+class ProjectSave(BaseModel):
+    brief: "Brief"
+    title: Optional[str] = Field(default=None, max_length=200)
+    snapshot: Optional[str] = Field(default=None, max_length=200)  # None = no version; "" = unlabeled version
+
+
+class ShareRequest(BaseModel):
+    enabled: bool = True
+
+
+class BenchRequest(BaseModel):
+    engine: Literal["rules", "gemini"] = "rules"
+    index: int = Field(ge=0, le=200)
 
 
 class MergeRequest(BaseModel):
     brief: Brief
     reply_text: str = Field(min_length=3, max_length=20000)
+
+
+ProjectCreate.model_rebuild()
+ProjectSave.model_rebuild()
 
 
 # ---- Shape the LLM must return (validated before anything reaches the UI) ----

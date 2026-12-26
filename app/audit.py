@@ -8,6 +8,11 @@ from .text import sentences, uid
 PRIORITY_ORDER = {"High": 0, "Medium": 1, "Low": 2}
 
 
+def brief_items(brief: Brief) -> list[Item]:
+    """The checklist that applies to THIS brief: category rubric minus switched-off items plus custom ones."""
+    return items_for(brief.project_type, brief.disabled_items, brief.custom_items)
+
+
 def clarity_label(score: int) -> str:
     if score >= 85:
         return "Ready for estimation"
@@ -22,7 +27,9 @@ def _evidence(brief: Brief) -> list[str]:
     ev = [s["text"] for s in sentences(brief.original_request)]
     for r in brief.replies:
         ev += [s["text"] for s in sentences(r.text)]
-    ev += [r.text for r in brief.requirements]
+    # Requirements made from answers are labelled ("Budget range: ...") and would satisfy unrelated checklist
+    # items through their label, so only the client's own words count as evidence.
+    ev += [r.text for r in brief.requirements if not r.id.startswith("ans-")]
     ev += [q.answer for q in brief.questions if q.answer.strip()]
     return ev
 
@@ -59,7 +66,7 @@ def score(cov: list[CoverageItem]) -> Clarity:
 
 def rescore(brief: Brief) -> Brief:
     """Recompute gaps, questions and clarity from the brief's current content (after any edit)."""
-    items = items_for(brief.project_type)
+    items = brief_items(brief)
     by_id = {it.id: it for it in items}
 
     # Answers typed by the user / merged from replies become confirmed requirements.
@@ -87,6 +94,9 @@ def rescore(brief: Brief) -> Brief:
     ]
     brief.missing.sort(key=lambda m: PRIORITY_ORDER[m.priority])
 
+    # Questions for checklist items that were switched off or removed disappear, unless already answered.
+    brief.questions = [q for q in brief.questions
+                       if not q.item_id or q.item_id in by_id or q.answer.strip()]
     existing = {q.item_id: q for q in brief.questions if q.item_id}
     for c in cov:
         q = existing.get(c.item_id)
@@ -115,7 +125,7 @@ def merge_reply(brief: Brief, reply_text: str) -> Brief:
     n = len(brief.replies) + 1
     source = f"Client reply {n}"
     open_before = sum(1 for q in brief.questions if q.status == "open")
-    items = items_for(brief.project_type)
+    items = brief_items(brief)
     cov = {c.item_id: c.covered for c in coverage(items, _evidence(brief), {
         q.item_id: q.answer for q in brief.questions if q.item_id and q.answer.strip()})}
     brief.replies.append(Reply(n=n, text=reply_text))
@@ -144,7 +154,7 @@ def merge_reply(brief: Brief, reply_text: str) -> Brief:
             continue
         amb = detect_ambiguities(s["text"], s["line"], source)
         brief.ambiguities += amb
-        if is_requirement(s) and not amb:
+        if is_requirement(s, brief.project_type) and not amb:
             brief.requirements.append(Requirement(id=uid("r"), text=s["text"], quote=s["text"],
                                                   source=source, dimension="Scope"))
             added += 1

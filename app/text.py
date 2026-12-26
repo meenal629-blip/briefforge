@@ -40,8 +40,8 @@ def sentences(text: str) -> list[dict]:
         line = GREETING.sub("", line, count=1).strip()
         for part in SPLIT.split(line):
             part = part.strip()
-            if len(part.split()) < 3:
-                continue
+            if len(part.split()) < 3 and not re.search(r"\d", part):
+                continue  # drop fragments, but keep short facts such as "Budget: ₹18,00,000."
             if CLOSING.match(part) and len(part.split()) < 12:
                 continue
             out.append({"text": part, "line": i, "bullet": bullet})

@@ -46,7 +46,8 @@ def test_hallucinated_quote_is_downgraded():
         LLMRequirement(text="Booking website", quote="booking website for our salon", dimension="Scope"),
         LLMRequirement(text="Mobile app with AI stylist", quote="an AI stylist app", dimension="Scope")])
     from app.extractor import rules_extract
-    parts, notes = _from_gemini(text, ex, rules_extract(text, "Web App"))
+    parts, notes, stats = _from_gemini(text, ex, rules_extract(text, "Web App"))
+    assert stats["ai_ungrounded_dropped"] == 1
     assert [r.text for r in parts["requirements"]] == ["Booking website"]
     assert any("AI stylist" in a.text for a in parts["assumptions"])
     assert notes

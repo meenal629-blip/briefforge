@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BriefForge: vague request in, clear brief out</title>
+<title>BriefForge</title>
 <style>
 :root{
   --bg:#f6f7fb; --card:#fff; --ink:#1b1f2a; --muted:#667085; --line:#e4e7ee;
@@ -86,39 +86,108 @@ mark.g{background:#c9efd9;border-radius:3px;padding:0 1px} mark.a{background:#fd
   body{background:#fff} .card{border:1px solid #ccc;break-inside:avoid}
   .grid3,.grid2{grid-template-columns:1fr} main{padding:0}
 }
+
+.row>label{flex:1 1 240px;min-width:0} input[type=file]{width:auto;max-width:100%;min-width:0}
+/* ---- Round 3: navigation, projects, history, checklist editor, benchmark ---- */
+header.top .nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.navbtn{background:transparent;border:1px solid #39406a;color:#dfe3f5;padding:6px 12px;font-size:14px}
+.navbtn:hover{background:#1c2244} .navbtn.on{background:#2a3157;border-color:#4a5390}
+.ro-banner{background:var(--blue-bg);color:#3730a3;padding:10px 24px;font-size:14px;text-align:center;border-bottom:1px solid var(--line)}
+.ro-banner a{color:#3730a3;font-weight:600}
+.proj-title{flex:1 1 220px;min-width:160px;max-width:420px;font-weight:600;background:#fff}
+.save-status{font-size:12.5px;color:var(--muted);min-width:90px}
+.save-status.bad{color:var(--red)}
+.hist-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;margin-top:10px}
+@media (max-width:900px){.hist-grid{grid-template-columns:1fr}}
+.ver-row{display:flex;gap:8px;align-items:center;width:100%;text-align:left;margin:4px 0;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;flex-wrap:wrap}
+.ver-row.on{border-color:var(--accent);background:var(--blue-bg)}
+.ver-row .n{font-weight:700;min-width:28px} .ver-row .lbl{flex:1 1 120px;min-width:0;word-break:break-word}
+.ver-row .sc{font-variant-numeric:tabular-nums;font-weight:600} .ver-row .when{color:var(--muted);font-size:12px}
+.spark{width:100%;height:auto;display:block}
+.spark text{font-size:10px;fill:var(--muted)} .spark .pt{cursor:pointer}
+.diff-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.diff-head .big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.delta{font-weight:700;border-radius:999px;padding:1px 10px;font-size:13px}
+.delta.up{background:var(--green-bg);color:var(--green)} .delta.down{background:var(--red-bg);color:var(--red)} .delta.flat{background:#eef0f6;color:#475467}
+ul.dl{margin:4px 0 0;padding-left:18px;font-size:13.5px} ul.dl li{margin:3px 0}
+ul.dl.add li::marker{content:"+ ";color:var(--green);font-weight:700} ul.dl.rem li::marker{content:"− ";color:var(--red);font-weight:700}
+ul.dl.ok li::marker{content:"✓ ";color:var(--green);font-weight:700}
+.chk-row{display:flex;gap:8px;align-items:flex-start;padding:4px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.chk-row input{margin-top:3px} .chk-row.off{opacity:.55}
+.cu-form{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.cu-form .wide{grid-column:1/-1}
+.drawer-bg{position:fixed;inset:0;background:rgba(16,20,38,.45);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--card);z-index:41;padding:18px;overflow:auto;box-shadow:-8px 0 30px rgba(0,0,0,.25)}
+.drawer-head{display:flex;justify-content:space-between;align-items:center}
+.proj-card{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;flex-wrap:wrap}
+.proj-card .t{flex:1 1 160px;min-width:0;word-break:break-word;font-weight:600}
+.score-pill{font-weight:700;font-variant-numeric:tabular-nums;border-radius:999px;padding:1px 9px;font-size:12.5px}
+.score-pill.good{background:var(--green-bg);color:var(--green)} .score-pill.mid{background:var(--amber-bg);color:var(--amber)} .score-pill.bad{background:var(--red-bg);color:var(--red)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tile .v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums} .tile .k{font-size:12.5px;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+table.bt{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+table.bt th,table.bt td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap}
+table.bt td.name{white-space:normal;min-width:200px} table.bt th{color:var(--muted);font-weight:600;font-size:12px}
+.good-t{color:var(--green);font-weight:600} .bad-t{color:var(--red);font-weight:600} .mid-t{color:var(--amber);font-weight:600}
+body.readonly #input-card,body.readonly #reply-card,body.readonly #msg-card,body.readonly .proj-edit,body.readonly .add,
+body.readonly button.x,body.readonly #chk-edit,body.readonly select.pri,body.readonly input[data-input="qans"],
+body.readonly input[data-input="qsel"],body.readonly button.link[data-act="promote"],body.readonly #type-edit{display:none!important}
+body.readonly [contenteditable],body.readonly input[type=checkbox]{pointer-events:none}
+body.readonly #proj-title{border-color:transparent;background:transparent;font-size:18px;pointer-events:none}
+@media print{#history-card,#share-box,#drawer,#drawer-bg,#view-bench,.nav,.ro-banner{display:none!important}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <h1>BriefForge</h1>
   <p>Turn a vague client request into a clear brief: what is confirmed, what is unclear, what is missing, and what to ask.</p>
+  <nav class="nav noprint">
+    <button class="navbtn on" data-act="view-work" data-view="work">Workspace</button>
+    <button class="navbtn" data-act="open-drawer">My briefs</button>
+    <button class="navbtn" data-act="view-bench" data-view="bench">Benchmark</button>
+  </nav>
 </div></header>
+<div id="ro-banner" class="ro-banner" hidden></div>
 
 <main>
+<div id="view-work">
   <section class="card" id="input-card">
     <h2>1. Paste the client's request</h2>
     <p class="sub">An email, a WhatsApp thread or call notes, exactly as received. Nothing gets invented: every confirmed item must quote the client's own words.</p>
-    <textarea id="raw" placeholder="e.g. Hi, we want a website where students can book classes and pay online. Something modern and simple, like Udemy…"></textarea>
+    <textarea id="raw" placeholder="e.g. Hi, we want a website where students can book classes and pay online. Something modern and simple, like Udemy…  (You can also drop a PDF here.)"></textarea>
     <div class="row">
       <select id="ptype" style="width:auto" title="Project type">
         <option value="auto">Project type: auto-detect</option>
-        <option>Web App</option><option>Mobile App</option><option>Internal Tool</option>
+      </select>
+      <select id="engine-sel" style="width:auto" title="Analysis engine" hidden>
+        <option value="auto">Analysis: AI + rules</option><option value="rules">Analysis: rules only</option>
       </select>
       <select id="sample" style="width:auto"><option value="">Try a sample…</option></select>
-      <label class="noprint" style="font-size:13px;color:var(--muted)">or upload .txt / .md
-        <input type="file" id="file" accept=".txt,.md,text/plain" style="width:auto;margin-left:6px"></label>
+      <label class="noprint" style="font-size:13px;color:var(--muted)">or upload a PDF, .txt or .md
+        <input type="file" id="file" accept=".pdf,.txt,.md,application/pdf,text/plain" style="width:auto;margin-left:6px"></label>
       <span class="grow"></span>
       <button class="primary" id="analyze">Analyze request</button>
     </div>
+    <p class="sub" id="upload-status" style="margin:8px 0 0"></p>
   </section>
 
   <section id="result" hidden>
-    <div class="toolbar noprint">
+    <div class="toolbar noprint" id="toolbar">
+      <input type="text" id="proj-title" class="proj-title" placeholder="Brief title" maxlength="200" aria-label="Brief title">
+      <span class="save-status" id="save-status"></span>
+      <button data-act="save-version" class="proj-edit" title="Keep a snapshot you can compare with and restore later">Save version</button>
+      <button data-act="share" class="proj-edit">Share</button>
+      <span class="spacer"></span>
       <button class="primary" data-act="copy-md">Copy brief</button>
       <button data-act="download-md">Download .md</button>
-      <button data-act="print">Print / Save as PDF</button>
-      <span class="spacer"></span>
-      <button data-act="reset">New request</button>
+      <button data-act="print">Print / PDF</button>
+      <button data-act="reset" class="proj-edit">New request</button>
+    </div>
+    <div class="card noprint" id="share-box" hidden style="margin-bottom:10px">
+      <b>Read-only share link</b> <span class="sub">Anyone with this link can view this brief and its history. They cannot edit it. You can stop sharing at any time.</span>
+      <div class="row"><input type="text" id="share-url" class="grow" readonly aria-label="Share link"><button class="primary" data-act="copy-share">Copy link</button><button data-act="unshare">Stop sharing</button></div>
     </div>
 
     <div class="card summary">
@@ -140,6 +209,7 @@ mark.g{background:#c9efd9;border-radius:3px;padding:0 1px} mark.a{background:#fd
         <div class="bar" id="score-bar" style="margin-top:10px"><i style="width:0"></i></div>
         <div class="dims" id="dims"></div>
         <details class="noprint"><summary>How this score is calculated</summary><ul class="cov" id="cov"></ul></details>
+        <details class="noprint" id="chk-edit"><summary>Customize the checklist</summary><div id="chk-body"></div></details>
       </div>
     </div>
 
@@ -174,33 +244,126 @@ mark.g{background:#c9efd9;border-radius:3px;padding:0 1px} mark.a{background:#fd
         <h3>Activity</h3><ul class="log" id="log"></ul>
       </div>
     </div>
+
+    <div class="card" id="history-card" style="margin-top:16px">
+      <div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><h2 style="margin:0">Version history</h2><span class="sub" style="margin:0" id="hist-sub"></span></div>
+      <div class="hist-grid">
+        <div>
+          <div id="hist-chart"></div>
+          <div id="hist-list"></div>
+          <div class="row proj-edit noprint"><input type="text" id="ver-label" class="grow" placeholder="Label for a new version (optional)" maxlength="200"><button data-act="save-version">Save version</button></div>
+        </div>
+        <div id="hist-diff"><div class="empty">Select a version to see what changed since the one before it.</div></div>
+      </div>
+    </div>
   </section>
+</div>
+
+<section id="view-bench" hidden>
+  <div class="card">
+    <h2>Benchmark</h2>
+    <p class="sub">16 realistic vague requests: emails, WhatsApp chats, call notes, a Hinglish message, a contradictory brief. For each one our team wrote what a good brief must capture, flag as unclear and report as missing. Use the scores to compare engines. They are our own labels on a small set, not an independent accuracy claim.</p>
+    <div class="row"><button class="primary" data-act="bench-rules">Run rule engine</button><button id="bench-gemini" data-act="bench-gemini">Run AI (Gemini + quote check)</button><button data-act="gemini-check">Test Gemini connection</button><span class="sub" id="bench-note" style="margin:0"></span></div>
+    <div class="bar" id="bench-prog" hidden style="margin-top:10px"><i style="width:0"></i></div>
+    <p class="sub" id="gemini-status" style="margin-top:8px"></p>
+  </div>
+  <div class="card" style="margin-top:16px" id="bench-summary"></div>
+  <div class="card" style="margin-top:16px"><h2>Cases</h2><p class="sub">Hover a coloured cell to see which expectations were missed.</p><div class="tablewrap"><table class="bt" id="bench-table"></table></div></div>
+  <div class="card" style="margin-top:16px"><h2>What the scores mean</h2>
+    <ul class="dl" style="list-style:disc">
+      <li><b>Requirements captured:</b> phrases a good brief must contain among its confirmed requirements.</li>
+      <li><b>Unclear wording flagged:</b> vague or undecided phrases ("modern", "soon", "like Uber") that must be called out.</li>
+      <li><b>Checklist answered correctly / real gaps detected:</b> whether the brief reports a decision as missing only when the client really left it out.</li>
+      <li><b>Quotes found in source:</b> every confirmed requirement must quote the client's text. Anything the AI proposes without a matching quote is rejected and shown as an assumption.</li>
+    </ul></div>
+</section>
 </main>
+
+<div id="drawer-bg" class="drawer-bg" data-act="close-drawer" hidden></div>
+<aside id="drawer" class="drawer" hidden aria-label="My briefs">
+  <div class="drawer-head"><h2 style="margin:0">My briefs</h2><button class="x" data-act="close-drawer" title="Close" style="font-size:22px">×</button></div>
+  <p class="sub">Saved on the server under a private key kept in this browser. Use a different browser or clear site data and these will not show up here. Share a read-only link to give someone access.</p>
+  <div id="drawer-list"></div>
+</aside>
 <div id="toast"></div>
 
 <script>
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid = p => p + Math.random().toString(36).slice(2, 8);
-const STORE = "briefforge:v1";
-let brief = null, msgKind = "email", msgEdited = false, timer = null, categories = [];
+const STORE = "briefforge:v2", OWNER = "briefforge:owner";
+let brief = null, projectId = null, versions = [], shareToken = null, readOnly = false, selVer = null;
+let msgKind = "email", msgEdited = false, timer = null, saveTimer = null, categories = [], health = {}, checklistCache = {};
 
-function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 2600); }
-
-async function api(path, body) {
-  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined);
-  if (!r.ok) { let m = r.statusText; try { const j = await r.json(); m = typeof j.detail === "string" ? j.detail : "Please check your input (the request needs at least 10 characters)."; } catch {} throw new Error(m); }
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 3200); }
+function randomHex(n) { const a = new Uint8Array(n / 2); (self.crypto || window.crypto).getRandomValues(a); return [...a].map(b => b.toString(16).padStart(2, "0")).join(""); }
+function ownerKey() {
+  try { let k = localStorage.getItem(OWNER); if (!k) { k = "o" + randomHex(32); localStorage.setItem(OWNER, k); } return k; }
+  catch { return (window.__ok = window.__ok || "o" + randomHex(32)); }
+}
+async function api(path, body, method) {
+  const opts = { method: method || (body !== undefined ? "POST" : "GET"), headers: { "X-Owner-Key": ownerKey() } };
+  if (body instanceof FormData) opts.body = body;
+  else if (body !== undefined) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+  const r = await fetch(path, opts);
+  if (!r.ok) {
+    let m = r.statusText;
+    try { const j = await r.json(); m = typeof j.detail === "string" ? j.detail : "Please check your input (the request needs at least 10 characters)."; } catch {}
+    throw Object.assign(new Error(m), { status: r.status });
+  }
   return r.json();
 }
-function save() { try { localStorage.setItem(STORE, JSON.stringify(brief)); } catch {} }
+const ago = iso => { const s = (Date.now() - new Date(iso).getTime()) / 1000; return s < 60 ? "just now" : s < 3600 ? Math.floor(s / 60) + " min ago" : s < 86400 ? Math.floor(s / 3600) + " h ago" : new Date(iso).toLocaleDateString(); };
+const scoreCls = s => s >= 70 ? "good" : s >= 40 ? "mid" : "bad";
+
+/* ------------------------------------------------- saving to the server */
+const titleValue = () => ($("#proj-title").value || "").trim();
+function defaultTitle() { const g = (brief && brief.goal) || ""; return (g.length > 70 ? g.slice(0, 67) + "…" : g) || "Untitled brief"; }
+function persistLocal() { try { localStorage.setItem(STORE, JSON.stringify({ brief, projectId, title: titleValue() })); } catch {} }
+function setStatus(t, bad) { const s = $("#save-status"); s.textContent = t; s.className = "save-status" + (bad ? " bad" : ""); }
+function save() { persistLocal(); scheduleSave(); }
+function scheduleSave(snapshot = null, ms = 900) { if (readOnly || !brief) return; clearTimeout(saveTimer); setStatus("Unsaved changes…"); saveTimer = setTimeout(() => saveNow(snapshot), ms); }
+let chain = Promise.resolve();
+function saveNow(snapshot = null) { clearTimeout(saveTimer); chain = chain.then(() => doSave(snapshot)).catch(() => {}); return chain; }
+async function doSave(snapshot) {
+  if (readOnly || !brief) return;
+  persistLocal(); setStatus("Saving…");
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const p = projectId
+        ? await api(`/api/projects/${projectId}`, { brief, title: titleValue() || null, snapshot }, "PUT")
+        : await api("/api/projects", { brief, title: titleValue() || defaultTitle() });
+      projectId = p.id; absorb(p); persistLocal();
+      setStatus("Saved " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+      return;
+    } catch (e) {
+      if (e.status === 404 && projectId && attempt === 0) { // the server lost it (free hosting resets disks): recreate from this browser's copy
+        projectId = null; versions = []; shareToken = null; snapshot = snapshot ?? "Re-saved after server reset"; continue;
+      }
+      setStatus("Not saved to the server (" + e.message + "). Your work is kept in this browser.", true);
+      return;
+    }
+  }
+}
+function absorb(p) {
+  if (p.versions) versions = p.versions;
+  if ("share_token" in p) shareToken = p.share_token;
+  if (p.title && document.activeElement !== $("#proj-title")) $("#proj-title").value = p.title;
+  renderHistory(); renderShare();
+}
 
 /* ---------------------------------------------------------------- actions */
 async function analyze() {
   const text = $("#raw").value.trim();
   if (text.length < 10) return toast("Paste the client's request first (at least a sentence).");
   const b = $("#analyze"); b.disabled = true; b.textContent = "Analyzing…";
-  try { brief = await api("/api/analyze", { text, project_type: $("#ptype").value }); msgEdited = false; render(); save(); $("#result").scrollIntoView({ behavior: "smooth" }); }
-  catch (e) { toast("Could not analyze: " + e.message); }
+  try {
+    brief = await api("/api/analyze", { text, project_type: $("#ptype").value, engine: $("#engine-sel").value });
+    projectId = null; versions = []; shareToken = null; selVer = null; msgEdited = false;
+    $("#proj-title").value = defaultTitle();
+    render(); $("#result").scrollIntoView({ behavior: "smooth" });
+    saveNow();
+  } catch (e) { toast("Could not analyze: " + e.message); }
   finally { b.disabled = false; b.textContent = "Analyze request"; }
 }
 async function commit() {
@@ -212,9 +375,217 @@ async function merge() {
   const t = $("#reply").value.trim();
   if (t.length < 3) return toast("Paste the client's reply first.");
   const b = $("#merge"); b.disabled = true; b.textContent = "Merging…";
-  try { brief = await api("/api/merge", { brief: brief, reply_text: t }); $("#reply").value = ""; msgEdited = false; render(); save(); toast(brief.log[brief.log.length - 1]); }
-  catch (e) { toast("Could not merge: " + e.message); }
+  try {
+    brief = await api("/api/merge", { brief: brief, reply_text: t });
+    $("#reply").value = ""; msgEdited = false; render(); toast(brief.log[brief.log.length - 1]);
+    await saveNow("Client reply " + brief.replies.length);
+    if (versions.length > 1) pickVersion(versions[versions.length - 1].n);
+  } catch (e) { toast("Could not merge: " + e.message); }
   finally { b.disabled = false; b.textContent = "Merge reply into brief"; }
+}
+async function uploadFile(f) {
+  if (!f) return;
+  const st = $("#upload-status"); st.textContent = "Reading " + f.name + "…";
+  try {
+    const fd = new FormData(); fd.append("file", f);
+    const r = await api("/api/extract", fd);
+    $("#raw").value = r.text;
+    st.textContent = `${f.name}: ${r.chars.toLocaleString()} characters${r.pages ? ", " + r.pages + " page" + (r.pages > 1 ? "s" : "") : ""}${r.truncated ? " (trimmed to the first 20,000)" : ""}. Check the text, then click Analyze.`;
+  } catch (e) { st.textContent = ""; toast(e.message); }
+}
+
+/* ------------------------------------------------------ version history */
+function sparkline() {
+  if (!versions.length) return "";
+  const W = 360, H = 100, L = 30, R = 14, T = 16, B = 22, n = versions.length, PAD = 16;
+  const x = i => n === 1 ? (L + W - R) / 2 : L + PAD + i * (W - L - R - 2 * PAD) / (n - 1), y = s => T + (100 - s) * (H - T - B) / 100;
+  const grid = [0, 40, 70, 100].map(g => `<line x1="${L}" x2="${W - R}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)" stroke-dasharray="${g === 40 || g === 70 ? "3 3" : ""}"/><text x="${L - 4}" y="${y(g) + 3}" text-anchor="end">${g}</text>`).join("");
+  const pts = versions.map((v, i) => [x(i), y(v.score)]);
+  const line = pts.length > 1 ? `<polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${pts.map(p => p.join(",")).join(" ")}"/>` : "";
+  const dots = versions.map((v, i) => `<g class="pt" data-act="pick-ver" data-n="${v.n}"><circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="${v.n === selVer ? 6 : 4.5}" fill="${v.n === selVer ? "var(--accent)" : "var(--card)"}" stroke="var(--accent)" stroke-width="2"><title>v${v.n}: ${esc(v.label)} (${v.score}%)</title></circle>${n <= 10 || i === 0 || i === n - 1 ? `<text x="${pts[i][0]}" y="${pts[i][1] - 9}" text-anchor="middle">${v.score}%</text>` : ""}<text x="${pts[i][0]}" y="${H - 6}" text-anchor="middle">v${v.n}</text></g>`).join("");
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Clarity score by version">${grid}${line}${dots}</svg>`;
+}
+function renderHistory() {
+  const card = $("#history-card"); if (!card) return;
+  $("#hist-sub").textContent = versions.length ? `${versions.length} saved version${versions.length > 1 ? "s" : ""}. Clarity score over time:` : (readOnly ? "" : "A version is saved when you analyze, merge a reply, or click Save version.");
+  $("#hist-chart").innerHTML = sparkline();
+  const last = versions.length ? versions[versions.length - 1].n : 0;
+  $("#hist-list").innerHTML = (versions.length ? `<button class="link noprint" data-act="diff-current" style="margin:6px 0">What changed since v${last}?</button>` : "") +
+    [...versions].reverse().map(v => `<div class="ver-row ${v.n === selVer ? "on" : ""}" data-act="pick-ver" data-n="${v.n}" role="button" tabindex="0">
+      <span class="n">v${v.n}</span><span class="lbl">${esc(v.label)}</span><span class="sc score-pill ${scoreCls(v.score)}">${v.score}%</span><span class="when">${ago(v.created_at)}</span>
+      ${!readOnly && v.n !== last ? `<button class="link proj-edit" data-act="restore" data-n="${v.n}" title="Make this version the working copy (history is kept)">Restore</button>` : ""}</div>`).join("");
+}
+async function diffRequest(frm, to) {
+  const q = `from=${frm}` + (to ? `&to=${to}` : "");
+  return api(readOnly ? `/api/share/${shareToken}/diff?${q}` : `/api/projects/${projectId}/diff?${q}`);
+}
+async function pickVersion(n) {
+  selVer = n; renderHistory();
+  const box = $("#hist-diff"), v = versions.find(x => x.n === n);
+  if (n === 1) { box.innerHTML = `<div class="diff-head"><span class="big">${v.score}%</span><small>v1: the starting point. Select a later version to see what changed.</small></div>`; return; }
+  box.innerHTML = `<div class="empty">Loading…</div>`;
+  try { renderDiff(await diffRequest(n - 1, n), `v${n - 1} → v${n}: ${v.label}`); } catch (e) { box.innerHTML = `<div class="empty">Could not load the comparison (${esc(e.message)}).</div>`; }
+}
+async function diffCurrent() {
+  const last = versions[versions.length - 1]; selVer = null; renderHistory();
+  if (!last) return;
+  if (!readOnly) { clearTimeout(saveTimer); await saveNow(); }
+  try { renderDiff(await diffRequest(last.n, null), `v${last.n} → working copy`); } catch (e) { toast(e.message); }
+}
+function renderDiff(d, title) {
+  const sc = d.score, cls = sc.delta > 0 ? "up" : sc.delta < 0 ? "down" : "flat";
+  const list = (h, arr, c) => arr.length ? `<h3>${h} (${arr.length})</h3><ul class="dl ${c}">${arr.map(x => `<li>${x}</li>`).join("")}</ul>` : "";
+  const dims = Object.entries(d.dimensions).filter(([, v]) => v.from !== v.to).map(([k, v]) => `<span class="tag">${esc(k)} ${v.from}% → ${v.to}%</span>`).join(" ");
+  const html =
+    `<div class="diff-head"><span class="big">${sc.from}% → ${sc.to}%</span><span class="delta ${cls}">${sc.delta > 0 ? "+" : ""}${sc.delta}</span><small>${esc(title)}</small></div>` +
+    (dims ? `<div style="margin-top:6px">${dims}</div>` : "") +
+    list("Questions answered", d.questions.answered.map(q => `${esc(q.text)}<br><small style="color:var(--muted)">→ ${esc(q.answer)}</small>`), "ok") +
+    list("Decisions now covered", d.missing.closed.map(esc), "ok") +
+    list("Decisions newly missing", d.missing.opened.map(esc), "rem") +
+    list("Requirements added", d.requirements.added.map(esc), "add") +
+    list("Requirements removed", d.requirements.removed.map(esc), "rem") +
+    list("Unclear wording added", d.ambiguities.added.map(esc), "add") +
+    list("Unclear wording resolved", d.ambiguities.removed.map(esc), "ok") +
+    list("Deliverables added", d.deliverables.added.map(esc), "add") +
+    list("Deliverables removed", d.deliverables.removed.map(esc), "rem");
+  const none = !html.includes("<h3>");
+  $("#hist-diff").innerHTML = html + (none ? `<div class="empty">No content changes between these two versions.</div>` : "");
+}
+async function restoreVersion(n) {
+  try { const p = await api(`/api/projects/${projectId}/versions/${n}/restore`, {}); brief = p.brief; msgEdited = false; selVer = null; render(); absorb(p); persistLocal(); toast(`Restored v${n}. Your history is kept.`); }
+  catch (e) { toast("Could not restore: " + e.message); }
+}
+
+/* --------------------------------------------------------------- sharing */
+function renderShare() {
+  const box = $("#share-box"), btn = $('[data-act="share"]'); if (!box || !btn) return;
+  btn.textContent = shareToken ? "Sharing on" : "Share";
+  if (readOnly || !shareToken) { if (!shareToken) box.hidden = true; return; }
+  $("#share-url").value = location.origin + "/s/" + shareToken;
+}
+async function toggleShare(on) {
+  try {
+    if (!projectId) await saveNow();
+    if (!projectId) return toast("Save to the server first. It is not reachable right now.");
+    const r = await api(`/api/projects/${projectId}/share`, { enabled: on });
+    shareToken = r.share_token; renderShare(); $("#share-box").hidden = !on;
+    if (on) toast("Share link ready. Anyone with it can view, not edit.");
+  } catch (e) { toast("Could not change sharing: " + e.message); }
+}
+
+/* ------------------------------------------------------------ my briefs */
+async function openDrawer() {
+  $("#drawer").hidden = false; $("#drawer-bg").hidden = false;
+  const box = $("#drawer-list"); box.innerHTML = `<div class="empty">Loading…</div>`;
+  try {
+    const { projects } = await api("/api/projects");
+    box.innerHTML = projects.length ? projects.map(p => `<div class="proj-card"><div class="t">${esc(p.title)}${p.id === projectId ? ` <span class="tag src">open</span>` : ""}${p.shared ? ` <span class="tag stated">shared</span>` : ""}<div class="when" style="font-weight:400;font-size:12px;color:var(--muted)">updated ${ago(p.updated_at)}</div></div>
+      <span class="score-pill ${scoreCls(p.score)}">${p.score}%</span>
+      <button data-act="open-project" data-id="${p.id}">Open</button><button class="x" data-act="delete-project" data-id="${p.id}" title="Delete">🗑</button></div>`).join("")
+      : `<div class="empty">Nothing saved yet. Analyze a request and it is saved here automatically.</div>`;
+  } catch (e) { box.innerHTML = `<div class="empty">Could not load your briefs (${esc(e.message)}).</div>`; }
+}
+function closeDrawer() { $("#drawer").hidden = true; $("#drawer-bg").hidden = true; }
+async function openProject(id) {
+  try {
+    const p = await api("/api/projects/" + id);
+    brief = p.brief; projectId = p.id; selVer = null; msgEdited = false;
+    $("#raw").value = brief.original_request; $("#proj-title").value = p.title;
+    render(); absorb(p); persistLocal(); closeDrawer(); showView("work"); $("#result").scrollIntoView({ behavior: "smooth" });
+  } catch (e) { toast("Could not open: " + e.message); }
+}
+async function deleteProject(id, el) {
+  if (el.dataset.armed !== "1") { el.dataset.armed = "1"; el.textContent = "Delete?"; setTimeout(() => { el.dataset.armed = ""; el.textContent = "🗑"; }, 3000); return; }
+  try { await api("/api/projects/" + id, undefined, "DELETE"); if (id === projectId) { projectId = null; versions = []; shareToken = null; renderHistory(); renderShare(); setStatus("Deleted from the server. This brief is still open here."); } openDrawer(); }
+  catch (e) { toast("Could not delete: " + e.message); }
+}
+
+/* ------------------------------------------------------ checklist editor */
+async function renderChecklist() {
+  const body = $("#chk-body"); if (!body || readOnly || !brief) return;
+  const t = brief.project_type;
+  if (!checklistCache[t]) { try { checklistCache[t] = (await api("/api/checklist/" + encodeURIComponent(t))).items; } catch { checklistCache[t] = []; } }
+  if (!brief || brief.project_type !== t) return;
+  const keep = {}; ["cu-label", "cu-dim", "cu-pri", "cu-kw", "cu-q"].forEach(i => { const e = $("#" + i); if (e) keep[i] = e.value; });
+  const off = new Set(brief.disabled_items);
+  const base = checklistCache[t].map(it => `<label class="chk-row ${off.has(it.id) ? "off" : ""}"><input type="checkbox" data-input="chk-toggle" data-id="${it.id}" ${off.has(it.id) ? "" : "checked"}><span><b>${esc(it.dimension)}</b>: ${esc(it.label)} <span class="tag ${it.priority}">${it.priority}</span></span></label>`).join("");
+  const custom = brief.custom_items.map(c => `<div class="chk-row"><span style="flex:1"><b>${esc(c.dimension)}</b>: ${esc(c.label)} <span class="tag ${c.priority}">${c.priority}</span> <span class="tag src">custom</span><br><small style="color:var(--muted)">matches: ${esc(c.keywords || "(none, answer it by hand)")}</small></span><button class="x" data-act="del-custom" data-id="${c.id}" title="Remove">×</button></div>`).join("");
+  body.innerHTML = `<p class="sub" style="margin-top:8px">Untick an item that does not apply to this project. It leaves the score, the gaps and the questions.</p>${base}
+    <h3>Your own checklist items</h3>${custom || `<div class="empty">None yet.</div>`}
+    <div class="cu-form">
+      <input type="text" id="cu-label" class="wide" placeholder="Item, e.g. Accessibility (WCAG)" maxlength="120">
+      <select id="cu-dim">${["Scope", "Users", "Tech", "Timeline", "Budget"].map(d => `<option>${d}</option>`).join("")}</select>
+      <select id="cu-pri"><option>High</option><option selected>Medium</option><option>Low</option></select>
+      <input type="text" id="cu-kw" class="wide" placeholder="Words that show it is answered, comma separated (e.g. wcag, accessib)" maxlength="300">
+      <input type="text" id="cu-q" class="wide" placeholder="Question to ask the client (optional)" maxlength="300">
+      <button class="primary wide" data-act="add-custom">Add checklist item</button></div>`;
+  Object.entries(keep).forEach(([k, v]) => { const e = $("#" + k); if (e) e.value = v; });
+}
+function addCustom() {
+  const label = $("#cu-label").value.trim(); if (!label) return toast("Give the item a name first.");
+  brief.custom_items.push({ id: uid("c-"), dimension: $("#cu-dim").value, label, priority: $("#cu-pri").value, keywords: $("#cu-kw").value.trim(), question: $("#cu-q").value.trim() });
+  ["cu-label", "cu-kw", "cu-q"].forEach(i => $("#" + i).value = ""); msgEdited = false; commit();
+}
+
+/* ------------------------------------------------------------------ views */
+function showView(v) {
+  $("#view-work").hidden = v !== "work"; $("#view-bench").hidden = v !== "bench";
+  document.querySelectorAll(".navbtn[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === v));
+  if (v === "bench") loadBench();
+  window.scrollTo({ top: 0 });
+}
+
+/* -------------------------------------------------------------- benchmark */
+let bench = { rules: null, gemini: null }, benchCases = null, benchRunning = false;
+const mean = a => { a = a.filter(x => x !== null && x !== undefined); return a.length ? a.reduce((s, x) => s + x, 0) / a.length : null; };
+const pct = v => v === null || v === undefined ? "n/a" : Math.round(v * 100) + "%";
+async function loadBench() {
+  if (!benchCases) { try { const d = await api("/api/benchmark/cases"); benchCases = d.cases; health.gemini_configured = d.gemini_available; } catch (e) { toast("Could not load the benchmark: " + e.message); return; } }
+  $("#bench-gemini").disabled = !health.gemini_configured;
+  $("#bench-note").textContent = health.gemini_configured ? "" : "AI is off on this server (no Gemini key), so only the rule engine can run.";
+  renderBench();
+}
+async function runBench(engine) {
+  if (benchRunning) return; benchRunning = true;
+  const prog = $("#bench-prog"); prog.hidden = false;
+  bench[engine] = { cases: [] };
+  for (let i = 0; i < benchCases.length; i++) {
+    prog.firstElementChild.style.width = (100 * i / benchCases.length) + "%";
+    try { bench[engine].cases[i] = await api("/api/benchmark/case", { engine, index: i }); }
+    catch (e) { bench[engine].cases[i] = { index: i, error: e.message }; }
+    renderBench();
+  }
+  prog.firstElementChild.style.width = "100%"; setTimeout(() => prog.hidden = true, 800); benchRunning = false; renderBench();
+}
+function benchSummary(engine) {
+  const ok = (bench[engine]?.cases || []).filter(c => c && c.metrics), m = ok.map(c => c.metrics);
+  if (!ok.length) return null;
+  const f = k => mean(m.map(x => x[k] === true ? 1 : x[k] === false ? 0 : x[k]));
+  return { n: ok.length, failed: bench[engine].cases.filter(c => c && c.error).length, type_ok: f("type_ok"), capture: f("capture_recall"), vague: f("vague_recall"), gaps: f("gap_accuracy"), missing: f("missing_recall"), grounded: f("grounded_rate"), aiBad: f("ai_ungrounded_rate"), fa: mean(m.map(x => x.false_alarms)), ms: Math.round(mean(ok.map(c => c.ms))) };
+}
+function renderBench() {
+  if (!benchCases) return;
+  const engines = ["rules", "gemini"].filter(e => bench[e]), names = { rules: "Rule engine", gemini: "AI (Gemini + quote check)" };
+  const tile = (k, v) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`;
+  $("#bench-summary").innerHTML = engines.length ? engines.map(e => { const s = benchSummary(e); return s ? `<h2>${names[e]}</h2><p class="sub">${s.n} of ${benchCases.length} cases scored${s.failed ? `, ${s.failed} failed` : ""}. Average ${s.ms} ms per request.</p>
+    <div class="tiles">${tile("Requirements captured", pct(s.capture))}${tile("Unclear wording flagged", pct(s.vague))}${tile("Checklist answered correctly", pct(s.gaps))}${tile("Real gaps detected", pct(s.missing))}${tile("Project type right", pct(s.type_ok))}${tile("Quotes found in source", pct(s.grounded))}${e === "gemini" ? tile("AI claims rejected (no quote)", pct(s.aiBad)) : ""}${tile("Wrong 'missing' flags per case", s.fa === null ? "n/a" : s.fa.toFixed(2))}</div>` : ""; }).join("<hr style='border:none;border-top:1px solid var(--line);margin:16px 0'>") : `<h2>Results</h2><div class="empty">Run an engine to see scores here.</div>`;
+  const cnt = (d, k) => { const a = d && d[k]; if (!a || !a.length) return `<td>–</td>`; const h = a.filter(x => k === "gaps" ? x.ok : x.hit).length; return `<td class="${h === a.length ? "good-t" : h === 0 ? "bad-t" : "mid-t"}" title="${esc(a.filter(x => !(k === "gaps" ? x.ok : x.hit)).map(x => x.phrase || x.item).join(", "))}">${h}/${a.length}</td>`; };
+  const head = `<tr><th>Case</th><th>Type</th>${engines.map(e => `<th>${e === "rules" ? "Rules" : "AI"}: captured</th><th>unclear</th><th>checklist</th><th>ms</th>`).join("")}</tr>`;
+  const rows = benchCases.map((c, i) => `<tr><td class="name">${esc(c.name)}</td><td>${esc(c.type || "any")}</td>${engines.map(e => { const r = bench[e].cases[i]; if (!r) return `<td colspan="4" style="color:var(--muted)">…</td>`; if (r.error) return `<td colspan="4" class="bad-t" style="white-space:normal">${esc(r.error)}</td>`; const d = r.metrics.detail; return cnt(d, "capture") + cnt(d, "vague") + cnt(d, "gaps") + `<td>${r.ms}</td>`; }).join("")}</tr>`).join("");
+  $("#bench-table").innerHTML = head + rows;
+}
+async function geminiCheck() {
+  const box = $("#gemini-status"); box.textContent = "Testing…";
+  try {
+    const r = await api("/api/gemini/check");
+    box.innerHTML = !r.configured ? "Gemini is not configured on this server (GEMINI_API_KEY is empty)." : r.ok ? `<b class="good-t">Gemini works.</b> Model ${esc(r.model)}, request format “${esc(r.variant)}”, ${r.ms} ms.` : `<b class="bad-t">Gemini failed:</b> ${esc(r.error)}. The app keeps working on the rule engine.`;
+  } catch (e) { box.textContent = "Check failed: " + e.message; }
+}
+
+/* ------------------------------------------------------------ read-only */
+function applyMode() {
+  document.body.classList.toggle("readonly", readOnly);
+  if (readOnly) { $("#proj-title").readOnly = true; document.querySelectorAll('.navbtn[data-act="open-drawer"]').forEach(b => b.hidden = true); }
 }
 
 /* ---------------------------------------------------------------- render */
@@ -289,6 +660,8 @@ function render() {
     `<div class="add noprint"><input type="text" id="new-d" placeholder="Add a deliverable…"><button data-act="add-d">Add</button></div>`;
   $("#log").innerHTML = brief.log.map(l => `<li>${esc(l)}</li>`).join("");
   if (!msgEdited) buildMsg();
+  renderHistory(); renderShare(); renderChecklist();
+  if (readOnly) document.querySelectorAll("[contenteditable]").forEach(e => e.setAttribute("contenteditable", "false"));
 }
 
 function annotate() {
@@ -381,7 +754,25 @@ document.addEventListener("click", e => {
     case "copy-md": copy(toMarkdown(), "Brief copied to clipboard"); break;
     case "download-md": { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([toMarkdown()], { type: "text/markdown" })); a.download = "project-brief.md"; a.click(); break; }
     case "print": window.print(); break;
-    case "reset": brief = null; try { localStorage.removeItem(STORE); } catch {} $("#result").hidden = true; $("#raw").value = ""; window.scrollTo({ top: 0, behavior: "smooth" }); break;
+    case "reset": clearTimeout(saveTimer); brief = null; projectId = null; versions = []; shareToken = null; selVer = null; try { localStorage.removeItem(STORE); } catch {} $("#result").hidden = true; $("#raw").value = ""; $("#upload-status").textContent = ""; window.scrollTo({ top: 0, behavior: "smooth" }); break;
+    case "view-work": showView("work"); break;
+    case "view-bench": showView("bench"); break;
+    case "open-drawer": openDrawer(); break;
+    case "close-drawer": closeDrawer(); break;
+    case "open-project": openProject(id); break;
+    case "delete-project": deleteProject(id, el); break;
+    case "save-version": { const l = ($("#ver-label").value || "").trim(); $("#ver-label").value = ""; const had = versions.length; saveNow(l || "Saved version").then(() => { toast(versions.length > had ? "Version saved." : "Nothing has changed since the last version, so no new version was added."); if (versions.length) pickVersion(versions[versions.length - 1].n); }); break; }
+    case "pick-ver": pickVersion(Number(el.dataset.n)); break;
+    case "diff-current": diffCurrent(); break;
+    case "restore": restoreVersion(Number(el.dataset.n)); break;
+    case "share": if (shareToken) { renderShare(); $("#share-box").hidden = !$("#share-box").hidden; } else toggleShare(true); break;
+    case "unshare": toggleShare(false); break;
+    case "copy-share": copy($("#share-url").value, "Share link copied"); break;
+    case "add-custom": addCustom(); break;
+    case "del-custom": brief.custom_items = brief.custom_items.filter(x => x.id !== id); msgEdited = false; commit(); break;
+    case "bench-rules": runBench("rules"); break;
+    case "bench-gemini": runBench("gemini"); break;
+    case "gemini-check": geminiCheck(); break;
     case "del-req": rm("requirements"); break;
     case "del-amb": rm("ambiguities"); break;
     case "del-ass": rm("assumptions"); break;
@@ -421,6 +812,7 @@ document.addEventListener("change", e => {
   const el = e.target;
   if (el.id === "type-edit") { brief.project_type = el.value; commit(); return; }
   const k = el.dataset && el.dataset.input; if (!k || !brief) return;
+  if (k === "chk-toggle") { const id = el.dataset.id, off = new Set(brief.disabled_items); el.checked ? off.delete(id) : off.add(id); brief.disabled_items = [...off]; msgEdited = false; commit(); return; }
   const q = brief.questions.find(x => x.id === el.dataset.id);
   if (k === "qsel" && q) { q.selected = el.checked; msgEdited = false; buildMsg(); save(); }
   if (k === "qpri" && q) { q.priority = el.value; msgEdited = false; commit(); }
@@ -432,21 +824,54 @@ $("#client-name").addEventListener("input", () => { msgEdited = false; buildMsg(
 $("#my-name").addEventListener("input", () => { msgEdited = false; buildMsg(); });
 $("#analyze").addEventListener("click", analyze);
 $("#merge").addEventListener("click", merge);
-$("#file").addEventListener("change", e => {
-  const f = e.target.files[0]; if (!f) return;
-  const rd = new FileReader(); rd.onload = () => { $("#raw").value = String(rd.result).slice(0, 20000); toast("File loaded. Click Analyze."); }; rd.readAsText(f);
-});
+$("#file").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; uploadFile(f); });
+["dragover", "dragenter"].forEach(ev => $("#raw").addEventListener(ev, e => { e.preventDefault(); }));
+$("#raw").addEventListener("drop", e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) { e.preventDefault(); uploadFile(f); } });
+$("#proj-title").addEventListener("input", () => { if (!readOnly && brief) save(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".ver-row")) { e.preventDefault(); e.target.click(); } });
 $("#sample").addEventListener("change", e => {
-  const s = window.SAMPLES && window.SAMPLES[e.target.value]; if (s) { $("#raw").value = s.text; $("#ptype").value = "auto"; }
+  const s = window.SAMPLES && window.SAMPLES[e.target.value]; if (s) { $("#raw").value = s.text; $("#ptype").value = "auto"; $("#upload-status").textContent = ""; }
 });
 
 /* ------------------------------------------------------------------ boot */
-(async function () {
+function fillTypes() {
+  $("#ptype").innerHTML = `<option value="auto">Project type: auto-detect</option>` + categories.map(c => `<option>${esc(c)}</option>`).join("");
+}
+async function bootShared(tok) {
+  readOnly = true; shareToken = tok; applyMode(); $("#input-card").hidden = true;
+  const banner = $("#ro-banner"); banner.hidden = false;
+  try {
+    const d = await api("/api/share/" + tok);
+    brief = d.brief; versions = d.versions; $("#proj-title").value = d.title; selVer = null;
+    banner.innerHTML = `Read-only view of <b>${esc(d.title)}</b>, updated ${ago(d.updated_at)}. <a href="/">Make your own brief</a>`;
+    document.title = d.title + " | BriefForge";
+    render(); renderHistory();
+    if (versions.length > 1) pickVersion(versions[versions.length - 1].n);
+  } catch (e) {
+    banner.innerHTML = `This share link is not active. Ask the owner for a new one. <a href="/">Open BriefForge</a>`;
+  }
+}
+(async function boot() {
+  try { health = await api("/api/health"); } catch { health = {}; }
+  $("#engine-sel").hidden = !health.gemini_configured;
   try {
     const d = await api("/api/samples"); window.SAMPLES = d.samples; categories = d.categories;
     $("#sample").innerHTML = `<option value="">Try a sample…</option>` + d.samples.map((s, i) => `<option value="${i}">${esc(s.name)}</option>`).join("");
-  } catch { categories = ["Web App", "Mobile App", "Internal Tool"]; }
-  try { const s = localStorage.getItem(STORE); if (s) { brief = JSON.parse(s); $("#raw").value = brief.original_request; render(); } } catch {}
+  } catch { categories = ["Web App", "Mobile App", "E-Commerce", "Internal Tool"]; }
+  fillTypes();
+  const m = location.pathname.match(/^\/s\/([A-Za-z0-9_-]+)/);
+  if (m) return bootShared(m[1]);
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE) || "null");
+    if (s && s.brief) {
+      brief = s.brief; projectId = s.projectId || null; $("#raw").value = brief.original_request; $("#proj-title").value = s.title || defaultTitle();
+      render();
+      if (projectId) {
+        try { absorb(await api("/api/projects/" + projectId)); setStatus("Saved"); }
+        catch (e) { if (e.status === 404) { projectId = null; saveNow("Re-saved after server reset"); } else setStatus("Server not reachable. Work kept in this browser.", true); }
+      } else saveNow();
+    }
+  } catch {}
 })();
 </script>
 </body>
