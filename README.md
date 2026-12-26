@@ -19,7 +19,6 @@ Everything is editable. Copy it, download Markdown, generate an email or WhatsAp
 2. **PDF upload and custom checklists.** Upload PDF / .txt / .md (drag and drop). New **E-Commerce** category. Toggle checklist items off and add your own with keywords.
 3. **Storage and history.** Multiple saved briefs, autosave, version snapshots with a score sparkline, before/after diff, restore, and **read-only share links** (`/s/<token>`).
 
-## Run locally
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
